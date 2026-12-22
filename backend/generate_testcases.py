@@ -1,5 +1,6 @@
 import json
 import ast
+import itertools
 
 def gate1(input_str):
     lines = input_str.strip().split('\n')
@@ -38,21 +39,34 @@ def gate3(input_str):
     return str(max_sum)
 
 def gate4(input_str):
-    if not input_str.strip(): return ""
-    arr = list(map(int, input_str.strip().split()))
-    arr.sort()
-    return " ".join(map(str, arr))
+    s = input_str.strip()
+    if not s: return ""
+    perms = [''.join(p) for p in itertools.permutations(s)]
+    perms.sort()
+    return " ".join(perms)
 
 def gate5(input_str):
-    if not input_str.strip(): return "0"
-    arr = list(map(int, input_str.strip().split()))
-    n = len(arr)
-    water = 0
-    for i in range(n):
-        left_max = max(arr[:i+1]) if i >= 0 else 0
-        right_max = max(arr[i:]) if i < n else 0
-        water += max(0, min(left_max, right_max) - arr[i])
-    return str(water)
+    s = input_str.strip()
+    if not s: return "0"
+    n = int(s)
+    
+    def solve(row, cols, diags1, diags2):
+        if row == n:
+            return 1
+        count = 0
+        for col in range(n):
+            if col in cols or (row - col) in diags1 or (row + col) in diags2:
+                continue
+            cols.add(col)
+            diags1.add(row - col)
+            diags2.add(row + col)
+            count += solve(row + 1, cols, diags1, diags2)
+            cols.remove(col)
+            diags1.remove(row - col)
+            diags2.remove(row + col)
+        return count
+        
+    return str(solve(0, set(), set(), set()))
 
 funcs = [gate1, gate2, gate3, gate4, gate5]
 
@@ -92,21 +106,15 @@ inputs_for_gates = [
         "4 -1 2 1 -5 4"
     ],
     [
-        "1 2 0 1 2 0 1 2 0",
-        "0",
-        "2 2 2 2",
-        "0 1 2",
-        "2 1 0",
-        "1 1 1 0 0 2"
+        "a",
+        "ab",
+        "abcd"
     ],
     [
-        "4 2 0 3 2 5",
+        "1",
         "5",
-        "1 1 1 1",
-        "5 4 3 2 1",
-        "1 2 3 4 5",
-        "4 2 3",
-        "0 0 0 0"
+        "8",
+        "9"
     ]
 ]
 
